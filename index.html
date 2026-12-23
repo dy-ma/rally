@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101113">
+  <title>Rally · Table tennis telestrator</title>
+  <link rel="icon" href="./assets/icon.svg?inline">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header>
+    <h1><img src="./assets/icon.svg?inline" alt="">Rally</h1>
+    <div class="source"><i data-icon="Film"></i><span id="filename">Sample rally</span></div>
+    <nav aria-label="Video actions">
+      <button class="secondary" id="record" title="Record a lesson" disabled><span class="dot"></span>Record</button>
+      <button class="primary" id="open"><i data-icon="FolderOpen"></i>Open video</button>
+      <div class="picker">
+        <button id="more" aria-label="More" title="More" aria-expanded="false" aria-controls="extras"><i data-icon="Ellipsis"></i></button>
+        <div id="extras" class="menu" hidden>
+          <button id="lessons" hidden><i data-icon="Clapperboard"></i>Review recordings</button>
+          <button id="save" title="Save this frame as a picture (S)" disabled><i data-icon="Camera"></i>Save frame</button>
+          <button id="help"><i data-icon="CircleHelp"></i>Help &amp; shortcuts</button>
+        </div>
+      </div>
+    </nav>
+    <div id="live" hidden>
+      <div class="elapsed"><span class="dot"></span><span id="timer">0:00</span></div>
+      <button id="mic" aria-label="Mute microphone" title="Mute microphone"><i data-icon="Mic"></i></button>
+      <button id="stop" class="primary"><span></span>Stop</button>
+    </div>
+  </header>
+  <main>
+    <div id="player">
+      <div id="stage">
+        <div id="surface">
+          <canvas id="drawing" aria-label="Draw over the video or image"></canvas>
+        </div>
+      </div>
+      <div id="playback">
+        <div id="timeline">
+          <input type="range" id="seek" min="0" max="1" step="any" value="0" aria-label="Video position">
+          <div id="markers"></div>
+        </div>
+        <div class="transport">
+          <div class="left">
+            <button id="audio" aria-label="Unmute" title="Unmute (M)"><i data-icon="VolumeX"></i></button>
+            <div class="time"><span id="elapsed">0:00</span><span id="fraction">.00</span><span class="slash">/</span><span id="duration">0:00</span></div>
+          </div>
+          <div class="center">
+            <button id="back" aria-label="Back 5 seconds" title="Back 5 seconds (Shift + ←)"><i data-icon="RotateCcw"></i><b>5</b></button>
+            <button id="prev" aria-label="Previous frame" title="Previous frame (←)"><i data-icon="StepBack"></i></button>
+            <button id="play" aria-label="Play" title="Play (Space)"><i data-icon="Play"></i></button>
+            <button id="next" aria-label="Next frame" title="Next frame (→)"><i data-icon="StepForward"></i></button>
+            <button id="ahead" aria-label="Forward 5 seconds" title="Forward 5 seconds (Shift + →)"><i data-icon="RotateCw"></i><b>5</b></button>
+          </div>
+          <div class="right">
+            <div class="picker">
+              <button id="rate" title="Playback speed" aria-label="Playback speed" aria-expanded="false" aria-controls="speeds"><span>1×</span><i data-icon="ChevronDown"></i></button>
+              <div id="speeds" class="menu" hidden></div>
+            </div>
+            <button id="loop" aria-pressed="false" aria-label="Loop video" title="Loop video (L)"><i data-icon="Repeat"></i></button>
+            <button id="full" aria-label="Full screen" title="Full screen (F)"><i data-icon="Maximize"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <section id="toolbar" aria-label="Drawing tools">
+      <div class="group tools">
+        <button data-tool="pen" aria-pressed="true" title="Freehand pen (P)"><i data-icon="Pen"></i>Pen</button>
+        <button data-tool="arrow" aria-pressed="false" title="Draw a straight or curved arrow (A)"><i data-icon="MoveUpRight"></i>Arrow</button>
+        <button data-tool="circle" aria-pressed="false" title="Circle (C)"><i data-icon="Circle"></i>Circle</button>
+        <button data-tool="line" aria-pressed="false" title="Straight line (I)"><i data-icon="Slash"></i>Line</button>
+        <button data-tool="eraser" aria-pressed="false" title="Erase a mark (E)"><i data-icon="Eraser"></i>Eraser</button>
+        <button id="visibility" disabled></button>
+      </div>
+      <div class="group ink">
+        <div id="colors" role="group" aria-label="Ink color"></div>
+        <div class="picker">
+          <button id="width" title="Line thickness" aria-label="Line thickness" aria-expanded="false" aria-controls="widths"><span></span><i data-icon="ChevronDown"></i></button>
+          <div id="widths" class="menu" hidden></div>
+        </div>
+      </div>
+      <div class="group edits">
+        <button id="undo" title="Undo (⌘/Ctrl + Z)" disabled><i data-icon="Undo2"></i>Undo</button>
+        <button id="redo" title="Redo (⌘/Ctrl + Shift + Z)" disabled><i data-icon="Redo2"></i>Redo</button>
+        <button id="clear" title="Clear all drawings (Delete)" disabled><i data-icon="Trash2"></i>Clear</button>
+      </div>
+    </section>
+  </main>
+  <dialog id="setup" aria-labelledby="setup-title">
+    <button class="close" aria-label="Close"><i data-icon="X"></i></button>
+    <h2 id="setup-title">Record a lesson</h2>
+    <p>Play, pause and draw as you explain. Recording continues when you pause the video. Only the footage and your drawings appear in the recording.</p>
+    <label class="mic-option"><i data-icon="Mic"></i>Record my voice<input type="checkbox" id="voice" checked></label>
+    <p class="note">The original video will be muted. Keep this tab open and visible while recording.</p>
+    <p id="recError" role="alert" hidden></p>
+    <button id="start" class="primary"><span class="dot"></span><span id="startLabel">Start recording</span></button>
+  </dialog>
+  <dialog id="review" aria-labelledby="review-title">
+    <button class="close" aria-label="Close"><i data-icon="X"></i></button>
+    <h2 id="review-title">Your recording</h2>
+    <select id="takes" aria-label="Choose a recording" hidden></select>
+    <video id="preview" controls playsinline preload="metadata"></video>
+    <p id="summary"></p>
+    <p id="recWarning" role="alert" hidden></p>
+    <div class="exports">
+      <button class="secondary" id="share" hidden><i data-icon="Share2"></i>Share</button>
+      <button class="primary" id="download"><i data-icon="Download"></i>Download</button>
+    </div>
+    <p class="note">Download to keep a copy or upload it anywhere. Recordings stay here until you close or reload Rally.</p>
+  </dialog>
+  <dialog id="sources" aria-labelledby="open-title">
+    <button class="close" aria-label="Close"><i data-icon="X"></i></button>
+    <h2 id="open-title">Open video</h2>
+    <div class="tabs">
+      <button id="localTab" aria-pressed="true"><i data-icon="FolderOpen"></i>From device</button>
+      <button id="tubeTab" aria-pressed="false"><i data-icon="SquarePlay"></i>YouTube</button>
+    </div>
+    <div id="local">
+      <button id="browse"><i data-icon="FolderOpen"></i><strong>Choose a video or photo</strong><span>From this device</span></button>
+    </div>
+    <div id="tube" hidden>
+      <div id="clipSetup">
+        <div id="or" hidden>or</div>
+        <form id="urlform">
+          <input type="text" inputmode="url" enterkeyhint="go" autocapitalize="off" spellcheck="false" autocomplete="off" id="link" aria-label="YouTube link" placeholder="YouTube link (optional)">
+          <button class="secondary" id="openLink" type="submit">Open<i data-icon="ExternalLink"></i></button>
+        </form>
+        <ol id="clipSteps">
+          <li>Pause YouTube just before the rally. Use full screen for a clean picture.</li>
+          <li>Back here, choose <strong>Capture clip</strong> and share the YouTube tab.</li>
+          <li>Play the rally on YouTube. Click <strong>Stop sharing</strong> in your browser to open the clip in Rally.</li>
+        </ol>
+        <div class="clip-actions">
+          <button class="primary" id="clip"><i data-icon="Video"></i>Capture clip</button>
+          <button class="secondary" id="capture"><i data-icon="Camera"></i>Still frame</button>
+        </div>
+        <p class="note" id="captureNote">Rally captures the selected tab without sound, on this device. Only use footage you have permission to record.</p>
+      </div>
+      <div id="ytLoading" role="status" hidden>
+        <div class="spinner"></div>
+        <strong>Opening YouTube video…</strong>
+        <button id="cancelImport" class="secondary">Cancel</button>
+      </div>
+      <div id="clipLive" hidden>
+        <div class="elapsed"><span class="dot"></span>Capturing tab <span id="clipTimer">0:00</span></div>
+        <video id="clipPreview" muted playsinline autoplay></video>
+        <p>Play the rally in the shared tab. When you’re done, click <strong>Stop sharing</strong> in the browser or <strong>Use clip</strong> here.</p>
+        <div class="clip-actions">
+          <button class="secondary" id="cancelClip">Cancel</button>
+          <button class="primary" id="finishClip"><i data-icon="Check"></i>Use clip</button>
+        </div>
+      </div>
+      <p id="clipError" role="alert" hidden></p>
+    </div>
+    <button id="sample"><i data-icon="Film"></i>Open sample rally</button>
+  </dialog>
+  <input hidden type="file" id="file" accept="video/*,image/*,.m4v,.mov,.webm,.mp4">
+  <dialog id="guide" aria-labelledby="guide-title">
+    <button class="close" aria-label="Close"><i data-icon="X"></i></button>
+    <h2 id="guide-title">Coaching with Rally</h2>
+    <p>Drag to draw while the video plays or tap to pause first. Your marks stay in place as you play, rewind or loop the rally.</p>
+    <p>Use <strong>Hide</strong> and <strong>Show</strong> to compare. Tap a diamond to jump to the moment you drew a mark. Tap a double diamond to cycle through nearby moments.</p>
+    <p>Trace an arc with <strong>Arrow</strong> to show the path of the ball. Drag in a straight line for a straight arrow.</p>
+    <p>Choose <strong>Record</strong> to narrate a lesson. Press <strong>Stop</strong> to review and download it. Open <strong>More (…)</strong> to review earlier recordings or <strong>Save frame</strong> as a picture with your drawings.</p>
+    <p>Opening a new file clears your drawings. Download recordings before closing Rally.</p>
+    <div class="shortcuts">
+      <div>Play or pause <kbd>Space</kbd></div>
+      <div>Step backward or forward <span><kbd>←</kbd> <kbd>→</kbd></span></div>
+      <div>Jump five seconds <span><kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd></span></div>
+      <div>Pen, arrow, circle, line, eraser <span><kbd>P</kbd> <kbd>A</kbd> <kbd>C</kbd> <kbd>I</kbd> <kbd>E</kbd></span></div>
+      <div>Hide or show drawings <kbd>H</kbd></div>
+      <div>Clear all drawings <kbd>Delete</kbd></div>
+      <div>Save frame <kbd>S</kbd></div>
+      <div>Full screen <kbd>F</kbd></div>
+    </div>
+    <small>Sample excerpt from <a href="https://www.youtube.com/watch?v=10s6aEUgdE4" target="_blank" rel="noopener">2 tekma finale državne ženske lige v namiznem tenisu Ravne 2015</a> by Televizija Uršlja, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>. Trimmed, color adjusted and resized.</small>
+  </dialog>
+  <div id="notice" role="status" hidden></div>
+  <div id="drop" hidden>Drop a video or image to open</div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

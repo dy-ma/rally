@@ -1,0 +1,21 @@
+{
+  "name": "rally-telestrator",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node package.mjs",
+    "test": "node --test",
+    "start": "npm run build && node server.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "jose": "6.3.1",
+    "lucide": "^1.95.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.5",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}
