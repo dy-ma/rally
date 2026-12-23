@@ -19,8 +19,8 @@ For local use, install Node 24, npm and a current yt-dlp with its JavaScript sup
 For private hosting, the Docker image includes the server dependencies. Build it on the host. Set `RALLY_PASSWORD` to a strong private password in the host environment, then run the container.
 
 ```sh
-docker build -t rally-telestrator:local .
-docker run --rm --name rally -p 127.0.0.1:4317:4317 -e RALLY_PASSWORD rally-telestrator:local
+docker build -t rally:local .
+docker run --rm --name rally -p 127.0.0.1:4317:4317 -e RALLY_PASSWORD rally:local
 ```
 
 Put a private HTTPS reverse proxy in front of the loopback port for access from another device. Forward range requests and disable response buffering for `/media/`. Sign in as `rally` with the configured password. Use HTTPS for microphone access away from localhost. The server requires a password when it listens beyond loopback. Rebuild with `--no-cache` to refresh yt-dlp.
@@ -65,4 +65,4 @@ The standalone build includes the licenses for Lucide icons and the Inter typefa
 
 When deploying behind Cloudflare Access, set `RALLY_ACCESS_TEAM` to the Zero Trust team slug and `RALLY_ACCESS_AUD` to the application audience. Leave `RALLY_PASSWORD` unset. The server verifies the signed Access assertion on each request, including the video stream. Keep the tunnel route restricted to that same audience. Use one replica because active YouTube streams live in memory.
 
-The container workflow tests and publishes a multi-architecture image to GitHub Container Registry, tagged with the Git commit. Roll out a tested revision by updating the image reference in the homelab Flux configuration. Keep the registry pull credential and the Access settings in encrypted Kubernetes Secrets.
+The container workflow tests and publishes a multi-architecture image to `ghcr.io/dy-ma/rally`, tagged with the Git commit. Roll out a tested revision by updating the image reference in the homelab Flux configuration. The public image needs no registry credentials. Keep Access settings in encrypted Kubernetes Secrets.
