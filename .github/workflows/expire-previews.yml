@@ -1,0 +1,27 @@
+name: Expire inactive previews
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  pull-requests: write
+jobs:
+  expire:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Remove the preview label after 48 hours without PR activity
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" \
+            --jq '.[] | select(any(.labels[]; .name == "preview")) | .number' |
+          while read -r number; do
+            # Recheck activity and the label before removing it.
+            if gh api "repos/$GITHUB_REPOSITORY/pulls/$number" |
+              jq -e '.state == "open" and any(.labels[]; .name == "preview")
+                     and (.updated_at | fromdateiso8601) < (now - 172800)' >/dev/null; then
+              gh api --silent --method DELETE "repos/$GITHUB_REPOSITORY/issues/$number/labels/preview"
+            fi
+          done

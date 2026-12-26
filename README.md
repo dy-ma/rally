@@ -66,3 +66,16 @@ The standalone build includes the licenses for Lucide icons and the Inter typefa
 When deploying behind Cloudflare Access, set `RALLY_ACCESS_TEAM` to the Zero Trust team slug and `RALLY_ACCESS_AUD` to the application audience. Leave `RALLY_PASSWORD` unset. The server verifies the signed Access assertion on each request, including the video stream. Keep the tunnel route restricted to that same audience. Use one replica because active YouTube streams live in memory.
 
 The container workflow tests and publishes a multi-architecture image to `ghcr.io/dy-ma/rally`, tagged with the Git commit. Roll out a tested revision by updating the image reference in the homelab Flux configuration. The public image needs no registry credentials. Keep Access settings in encrypted Kubernetes Secrets.
+
+## Preview builds
+
+On an owner-authored PR from a branch in this repository targeting main,
+select **Labels → preview**. GitHub Actions builds and tests the PR head for
+both architectures and publishes `ghcr.io/dy-ma/rally:preview-<number>-<head-sha>`.
+New pushes rebuild while the label stays on. Pull requests from forks and
+unlabeled PRs skip the container build.
+
+The homelab watches open labeled PRs and the corresponding published images.
+Remove the label or close the PR to withdraw the preview. An hourly workflow
+removes the label after 48 hours without PR activity. This leaves the images
+in GHCR. A green build confirms publication only. Check readiness in Flux.
