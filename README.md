@@ -23,7 +23,13 @@ docker build -t rally:local .
 docker run --rm --name rally -p 127.0.0.1:4317:4317 -e RALLY_PASSWORD rally:local
 ```
 
-Put a private HTTPS reverse proxy in front of the loopback port for access from another device. Forward range requests and disable response buffering for `/media/`. Sign in as `rally` with the configured password. Use HTTPS for microphone access away from localhost. The server requires a password when it listens beyond loopback. Rebuild with `--no-cache` to refresh yt-dlp.
+Put a private HTTPS reverse proxy in front of the loopback port for access from another device. Forward range requests and disable response buffering for `/media/`. Sign in as `rally` with the configured password. Use HTTPS for microphone access away from localhost. Rebuild with `--no-cache` to refresh yt-dlp.
+
+### Trusted network previews
+
+By default, Rally requires a password or Cloudflare Access when listening beyond loopback. To let a private ingress such as Tailscale handle sign-in, set `RALLY_AUTH_DISABLED=true` on the preview container. Only the exact value `true` disables authentication and triggers a startup warning. Rally refuses to start in this mode if any of `RALLY_PASSWORD`, `RALLY_ACCESS_TEAM` or `RALLY_ACCESS_AUD` are also set.
+
+Anyone who can reach the server directly, including other pods that can reach the Service or pod IP, can use the app, YouTube API and media streams without signing in. Use this mode only if you trust those clients. Keep the flag unset in production.
 
 ## On iPad
 

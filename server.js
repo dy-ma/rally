@@ -2,16 +2,12 @@ import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { timingSafeEqual } from 'node:crypto'
 import { youtubeHandler } from './youtube-server.js'
-import { accessVerifier } from './access.js'
+import { serverAuth } from './access.js'
 
 const host = process.env.HOST || '127.0.0.1'
 const port = Number(process.env.PORT || 4317)
-const password = process.env.RALLY_PASSWORD
-const {RALLY_ACCESS_TEAM:team, RALLY_ACCESS_AUD:aud} = process.env
-const verify = team || aud ? accessVerifier(team,aud) : null
-if (verify && password) throw new Error('Choose either Cloudflare Access or RALLY_PASSWORD.')
-const loopback = ['127.0.0.1','localhost','::1'].includes(host)
-if (!loopback && !password && !verify) throw new Error('Configure authentication for network access and use HTTPS.')
+const {loopback, password, verify, authDisabled} = serverAuth(host, process.env)
+if (authDisabled) console.warn('WARNING: RALLY_AUTH_DISABLED=true. Anyone who can reach Rally can use it without signing in.')
 const expected = Buffer.from('Basic ' + Buffer.from('rally:' + password).toString('base64'))
 const html = await readFile(new URL('./dist/index.html',import.meta.url))
 const api = youtubeHandler()
